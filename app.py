@@ -1,3 +1,4 @@
+
 import streamlit as st
 from stock_price import show_stock_price
 from stock_search import load_stock_list, search_company
@@ -15,9 +16,31 @@ st.title("📈 Stock Insight AI")
 st.write("미국 주식 정보 조회 서비스")
 
 
+# OpenAI API 키 입력
+with st.sidebar:
+    st.header("AI 분석 설정")
+
+    st.text_input(
+        "OpenAI API Key",
+        type="password",
+        placeholder="sk-proj-...",
+        key="user_openai_api_key"
+    )
+
+    st.caption("API 키는 현재 접속 세션에서만 사용됩니다.")
+
+    st.markdown(
+        "[OpenAI API 키 발급](https://platform.openai.com/api-keys)"
+    )
+
+    if st.session_state.get("user_openai_api_key", "").strip():
+        st.success("API 키 입력 완료")
+    else:
+        st.info("AI 분석을 이용하려면 API 키를 입력하세요.")
+
+
 # 미국 종목 목록 불러오기
 with st.spinner("미국 주식 종목 목록을 불러오는 중입니다..."):
-
     stocks, failed = load_stock_list()
 
 
@@ -56,7 +79,6 @@ if submitted:
         )
 
         if not st.session_state.search_results:
-
             st.warning(
                 "검색 결과가 없습니다. "
                 "영어 기업명 또는 종목코드로 검색해 주세요."
@@ -103,14 +125,15 @@ if results:
         f"종목코드: {ticker} | 거래소: {company['exchange']}"
     )
 
-    # 기존 주가 조회 기능 연결
     company_name = company["korean_name"] or company["english_name"]
+
     view = st.radio(
         "조회할 정보",
         ["주가", "실적 요약", "기업 분석", "회사 정보 · 뉴스"],
         index=3,
         horizontal=True,
     )
+
     if view == "기업 분석":
         show_company_card(ticker, company_name)
 
@@ -122,7 +145,6 @@ if results:
 
     if view == "회사 정보 · 뉴스":
         show_company_news(company_name, ticker)
-        
 
 
 st.caption(
